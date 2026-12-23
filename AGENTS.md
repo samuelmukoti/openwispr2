@@ -100,6 +100,7 @@ apps/server/                    @openwispr/server: Hono proxy (app.ts, config, a
 apps/web/                       @openwispr/web: SPA (App, recorder, api, dictation, storage, components/), e2e/
 third_party/whisper.cpp         submodule (Android native build only)
 docs/architecture.md            pipeline, trait boundaries, adapter matrix, threading, privacy
+docs/manual-verification.md     Windows/Android device E2E checklist with per-row results
 .github/workflows/ci.yml        CI
 ```
 
@@ -132,8 +133,9 @@ Decisions made without explicit requirements. Ask the user before changing them;
   adding a foreground service is a product decision for the user; it has not been added.
 - **CI-only verifications:** the desktop crate has never been linked or tested on this box (no GTK/WebKit/ALSA dev
   packages); only `cargo clippy` with a stub pkg-config ran. `cargo test -p openwispr-desktop` and the NSIS build run
-  only in the `desktop-windows` job. The workflow itself has not run on GitHub yet. All Windows and Android device
-  checks (focus-safe pill, elevated target, tray lifecycle, IME dictation) are pending manual verification.
+  only in the `desktop-windows` job. The workflow itself has not run on GitHub yet (0 runs; the branch isn't
+  pushed). All 8 Windows and 3 Android device E2E rows are PENDING MANUAL VERIFICATION; steps and results go in
+  `docs/manual-verification.md`.
 - **Android ICU regex:** the Kotlin port retries without inline `(?U)` if Android's regex engine rejects it. Proven
   on the JVM only; confirm on a device.
 - **Rust toolchain pin:** 1.99.0 (the version installed here) instead of the latest stable; bump when the box allows.
