@@ -4,9 +4,11 @@
 //! This crate must not depend on Tauri, cpal, enigo, whisper-rs or the
 //! `windows` crate, so `cargo test -p openwispr-core` runs on a bare Linux box.
 
+pub mod audio_dsp;
 pub mod error;
 pub mod hotkey_machine;
 pub mod traits;
+pub mod wav;
 
 pub use error::{AudioError, CleanupError, InsertError, ModelError, SettingsError, SttError};
 pub use hotkey_machine::{Action, HotkeyEvent, HotkeyMachine, Mode, Phase, MIN_HOLD_MS};
