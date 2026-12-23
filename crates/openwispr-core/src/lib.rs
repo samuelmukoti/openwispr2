@@ -9,6 +9,7 @@ pub mod cleanup_guard;
 pub mod dictionary;
 pub mod error;
 pub mod hotkey_machine;
+pub mod insert;
 pub mod postprocess;
 pub mod traits;
 pub mod wav;
@@ -16,6 +17,10 @@ pub mod wav;
 pub use dictionary::{apply_replacements, vocabulary_prompt, Replacement, Replacer};
 pub use error::{AudioError, CleanupError, InsertError, ModelError, SettingsError, SttError};
 pub use hotkey_machine::{Action, HotkeyEvent, HotkeyMachine, Mode, Phase, MIN_HOLD_MS};
+pub use insert::{
+    ClipboardImage, ClipboardPort, InsertionMethod, InsertionOptions, KeyboardPort, PasteInserter,
+    Sleeper, ThreadSleeper,
+};
 pub use postprocess::{postprocess, PostProcessOptions};
 pub use traits::{
     AudioClip, Cleaner, CleanupContext, HistoryEntry, HistorySink, InsertOutcome, Inserter,
