@@ -1,0 +1,465 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "name": "spec worked example: fillers with adjacent commas",
+      "input": "um so I think, uh, we should go",
+      "options": {
+        "removeFillers": true,
+        "replacements": []
+      },
+      "expected": "So I think we should go"
+    },
+    {
+      "name": "spec dictionary example",
+      "input": "open whisper is great",
+      "options": {
+        "removeFillers": true,
+        "replacements": [
+          {
+            "from": "open whisper",
+            "to": "OpenWispr"
+          }
+        ]
+      },
+      "expected": "OpenWispr is great"
+    },
+    {
+      "name": "artifact only: [BLANK_AUDIO]",
+      "input": "[BLANK_AUDIO]",
+      "options": {
+        "removeFillers": true,
+        "replacements": []
+      },
+      "expected": ""
+    },
+    {
+      "name": "filler prefix inside word survives: umbrella",
+      "input": "I need an umbrella",
+      "options": {
+        "removeFillers": true,
+        "replacements": []
+      },
+      "expected": "I need an umbrella"
+    },
+    {
+      "name": "non-ASCII word survives filler removal: Ümlaut",
+      "input": "Ümlaut um ist schön",
+      "options": {
+        "removeFillers": true,
+        "replacements": []
+      },
+      "expected": "Ümlaut ist schön"
+    },
+    {
+      "name": "filler adjacent to accented word: café",
+      "input": "café um ok",
+      "options": {
+        "removeFillers": true,
+        "replacements": []
+      },
+      "expected": "café ok"
+    },
+    {
+      "name": "from-phrase with diacritics",
+      "input": "I like naïve bayes",
+      "options": {
+        "removeFillers": true,
+        "replacements": [
+          {
+            "from": "naïve bayes",
+            "to": "Naive Bayes"
+          }
+        ]
+      },
+      "expected": "I like Naive Bayes"
+    },
+    {
+      "name": "sentence punctuation after filler is kept",
+      "input": "and then um.",
+      "options": {
+        "removeFillers": true,
+        "replacements": []
+      },
+      "expected": "and then."
+    },
+    {
+      "name": "artifacts: (silence), [Music], [ Inaudible ]",
+      "input": "(silence) hello [Music] there [ Inaudible ] friend",
+      "options": {
+        "removeFillers": true,
+        "replacements": []
+      },
+      "expected": "hello there friend"
+    },
+    {
+      "name": "strip NUL and C0 control characters",
+      "input": "hel\u0000lo\u0007 wor\u001bld",
+      "options": {
+        "removeFillers": true,
+        "replacements": []
+      },
+      "expected": "hello world"
+    },
+    {
+      "name": "remove space before punctuation",
+      "input": "Hello , world . How are you ? Fine ; thanks : bye !",
+      "options": {
+        "removeFillers": true,
+        "replacements": []
+      },
+      "expected": "Hello, world. How are you? Fine; thanks: bye!"
+    },
+    {
+      "name": "longest-first replacement collision",
+      "input": "I love new york city and new york",
+      "options": {
+        "removeFillers": true,
+        "replacements": [
+          {
+            "from": "new york",
+            "to": "New York"
+          },
+          {
+            "from": "new york city",
+            "to": "NYC"
+          }
+        ]
+      },
+      "expected": "I love NYC and New York"
+    },
+    {
+      "name": "replacement is not re-applied to its own output",
+      "input": "js and javascript",
+      "options": {
+        "removeFillers": true,
+        "replacements": [
+          {
+            "from": "js",
+            "to": "JavaScript"
+          },
+          {
+            "from": "javascript",
+            "to": "JS"
+          }
+        ]
+      },
+      "expected": "JavaScript and JS"
+    },
+    {
+      "name": "raw mode keeps fillers and casing",
+      "input": "um so I think, uh, we should go",
+      "options": {
+        "removeFillers": false,
+        "replacements": []
+      },
+      "expected": "um so I think, uh, we should go"
+    },
+    {
+      "name": "capitalize only where a filler started the sentence",
+      "input": "um the API is down. and uh the CLI too. hmm it works",
+      "options": {
+        "removeFillers": true,
+        "replacements": []
+      },
+      "expected": "The API is down. and the CLI too. It works"
+    },
+    {
+      "name": "empty input",
+      "input": "",
+      "options": {
+        "removeFillers": true,
+        "replacements": []
+      },
+      "expected": ""
+    },
+    {
+      "name": "whitespace only",
+      "input": "  \t  ",
+      "options": {
+        "removeFillers": true,
+        "replacements": []
+      },
+      "expected": ""
+    },
+    {
+      "name": "collapse spaces and tabs, trim",
+      "input": "  a\t\tb   c  ",
+      "options": {
+        "removeFillers": true,
+        "replacements": []
+      },
+      "expected": "a b c"
+    },
+    {
+      "name": "carriage return stripped, newline kept",
+      "input": "first line\r\nsecond line",
+      "options": {
+        "removeFillers": true,
+        "replacements": []
+      },
+      "expected": "first line\nsecond line"
+    },
+    {
+      "name": "bracket with digits is not an artifact",
+      "input": "see note (2) and [3]",
+      "options": {
+        "removeFillers": true,
+        "replacements": []
+      },
+      "expected": "see note (2) and [3]"
+    },
+    {
+      "name": "artifact then filler at text start capitalizes",
+      "input": "[BLANK_AUDIO] um hello there",
+      "options": {
+        "removeFillers": true,
+        "replacements": []
+      },
+      "expected": "Hello there"
+    },
+    {
+      "name": "fillers are case-insensitive",
+      "input": "UM okay Uh sure",
+      "options": {
+        "removeFillers": true,
+        "replacements": []
+      },
+      "expected": "Okay sure"
+    },
+    {
+      "name": "only fillers removes everything",
+      "input": "um, uh, hmm",
+      "options": {
+        "removeFillers": true,
+        "replacements": []
+      },
+      "expected": ""
+    },
+    {
+      "name": "each sentence-start filler capitalizes its sentence",
+      "input": "um hi. uh how are you? hmm fine! er ok",
+      "options": {
+        "removeFillers": true,
+        "replacements": []
+      },
+      "expected": "Hi. How are you? Fine! Ok"
+    },
+    {
+      "name": "mid-sentence filler does not capitalize text start",
+      "input": "hello um world",
+      "options": {
+        "removeFillers": true,
+        "replacements": []
+      },
+      "expected": "hello world"
+    },
+    {
+      "name": "filler-like substrings survive: error, her, ummm",
+      "input": "er the error is her ummm fault",
+      "options": {
+        "removeFillers": true,
+        "replacements": []
+      },
+      "expected": "The error is her ummm fault"
+    },
+    {
+      "name": "longer filler alternatives match whole word",
+      "input": "umm uhm erm so mm yes",
+      "options": {
+        "removeFillers": true,
+        "replacements": []
+      },
+      "expected": "So yes"
+    },
+    {
+      "name": "question mark after filler is kept",
+      "input": "Are you there uh?",
+      "options": {
+        "removeFillers": true,
+        "replacements": []
+      },
+      "expected": "Are you there?"
+    },
+    {
+      "name": "filler after sentence end capitalizes next word",
+      "input": "Wow! um that's cool",
+      "options": {
+        "removeFillers": true,
+        "replacements": []
+      },
+      "expected": "Wow! That's cool"
+    },
+    {
+      "name": "filler with trailing comma at sentence start",
+      "input": "Done. um, next step",
+      "options": {
+        "removeFillers": true,
+        "replacements": []
+      },
+      "expected": "Done. Next step"
+    },
+    {
+      "name": "capitalization is Unicode-aware",
+      "input": "um über alles",
+      "options": {
+        "removeFillers": true,
+        "replacements": []
+      },
+      "expected": "Über alles"
+    },
+    {
+      "name": "ASCII word boundary would strip 'um' in Muséum",
+      "input": "Le Muséum est fermé",
+      "options": {
+        "removeFillers": true,
+        "replacements": []
+      },
+      "expected": "Le Muséum est fermé"
+    },
+    {
+      "name": "ASCII word boundary would strip 'er' in créer",
+      "input": "il faut créer un compte",
+      "options": {
+        "removeFillers": true,
+        "replacements": []
+      },
+      "expected": "il faut créer un compte"
+    },
+    {
+      "name": "raw mode never capitalizes",
+      "input": "hello world",
+      "options": {
+        "removeFillers": false,
+        "replacements": []
+      },
+      "expected": "hello world"
+    },
+    {
+      "name": "replacement runs after filler capitalization",
+      "input": "um open whisper rocks",
+      "options": {
+        "removeFillers": true,
+        "replacements": [
+          {
+            "from": "open whisper",
+            "to": "OpenWispr"
+          }
+        ]
+      },
+      "expected": "OpenWispr rocks"
+    },
+    {
+      "name": "replacement is case-insensitive",
+      "input": "OPEN WHISPER rocks",
+      "options": {
+        "removeFillers": true,
+        "replacements": [
+          {
+            "from": "open whisper",
+            "to": "OpenWispr"
+          }
+        ]
+      },
+      "expected": "OpenWispr rocks"
+    },
+    {
+      "name": "replacement matches after whitespace collapse",
+      "input": "open   whisper is great",
+      "options": {
+        "removeFillers": true,
+        "replacements": [
+          {
+            "from": "open whisper",
+            "to": "OpenWispr"
+          }
+        ]
+      },
+      "expected": "OpenWispr is great"
+    },
+    {
+      "name": "replacement is whole-phrase only",
+      "input": "reopen whisperer",
+      "options": {
+        "removeFillers": true,
+        "replacements": [
+          {
+            "from": "open whisper",
+            "to": "OpenWispr"
+          }
+        ]
+      },
+      "expected": "reopen whisperer"
+    },
+    {
+      "name": "replacement Unicode case folding",
+      "input": "NAÏVE BAYES is simple",
+      "options": {
+        "removeFillers": true,
+        "replacements": [
+          {
+            "from": "naïve bayes",
+            "to": "Naive Bayes"
+          }
+        ]
+      },
+      "expected": "Naive Bayes is simple"
+    },
+    {
+      "name": "replacement word boundary next to accented letter",
+      "input": "café fé",
+      "options": {
+        "removeFillers": true,
+        "replacements": [
+          {
+            "from": "fé",
+            "to": "FÉ"
+          }
+        ]
+      },
+      "expected": "café FÉ"
+    },
+    {
+      "name": "from-phrase regex metacharacters are escaped",
+      "input": "nodexjs vs node.js",
+      "options": {
+        "removeFillers": true,
+        "replacements": [
+          {
+            "from": "node.js",
+            "to": "Node.js"
+          }
+        ]
+      },
+      "expected": "nodexjs vs Node.js"
+    },
+    {
+      "name": "to-text is inserted verbatim (no $ group expansion)",
+      "input": "it costs my price",
+      "options": {
+        "removeFillers": true,
+        "replacements": [
+          {
+            "from": "my price",
+            "to": "$1.99"
+          }
+        ]
+      },
+      "expected": "it costs $1.99"
+    },
+    {
+      "name": "raw mode still strips artifacts and applies dictionary",
+      "input": "um [Music] open whisper , uh , rocks",
+      "options": {
+        "removeFillers": false,
+        "replacements": [
+          {
+            "from": "open whisper",
+            "to": "OpenWispr"
+          }
+        ]
+      },
+      "expected": "um OpenWispr, uh, rocks"
+    }
+  ]
+}
