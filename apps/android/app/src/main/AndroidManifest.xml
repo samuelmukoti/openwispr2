@@ -6,11 +6,25 @@
   <!-- Cloud STT / LLM cleanup and model downloads. -->
   <uses-permission android:name="android.permission.INTERNET" />
 
-  <!-- The launcher MainActivity (also the IME settings activity) is added in 8-6. -->
   <application
     android:allowBackup="false"
     android:label="@string/app_name"
     android:supportsRtl="true">
+
+    <!-- Launcher, onboarding and settings (Compose). Also the IME's settingsActivity
+         (res/xml/method.xml) and where the keyboard sends the user to grant the mic,
+         hence singleTop: a second request reuses the open screen. -->
+    <activity
+      android:name=".MainActivity"
+      android:exported="true"
+      android:launchMode="singleTop"
+      android:theme="@android:style/Theme.Material.Light.NoActionBar"
+      android:windowSoftInputMode="adjustResize">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity>
 
     <!-- The dictation keyboard. Only the system (BIND_INPUT_METHOD) may bind it. -->
     <service
