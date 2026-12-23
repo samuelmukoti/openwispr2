@@ -5,9 +5,11 @@
 //! `windows` crate, so `cargo test -p openwispr-core` runs on a bare Linux box.
 
 pub mod error;
+pub mod hotkey_machine;
 pub mod traits;
 
 pub use error::{AudioError, CleanupError, InsertError, ModelError, SettingsError, SttError};
+pub use hotkey_machine::{Action, HotkeyEvent, HotkeyMachine, Mode, Phase, MIN_HOLD_MS};
 pub use traits::{
     AudioClip, Cleaner, CleanupContext, HistoryEntry, HistorySink, InsertOutcome, Inserter,
     Recorder, TranscribeOptions, Transcriber, SAMPLE_RATE,
