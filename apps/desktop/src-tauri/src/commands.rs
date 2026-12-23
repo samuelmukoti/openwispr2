@@ -150,6 +150,8 @@ pub fn update_settings(
         }
         return Err(err);
     }
+    #[cfg(desktop)]
+    crate::tray::sync_engine(&app, state.settings().stt.engine);
     Ok(snapshot(&state))
 }
 

@@ -21,7 +21,8 @@ tauri-build = { version = "=2.8.1", features = [] }
 tauri = { version = "=2.13.1", features = ["tray-icon"] }
 tauri-plugin-clipboard-manager = "=2.5.0"
 openwispr-core = { path = "../../../crates/openwispr-core" }
-tokio = { workspace = true, features = ["rt", "sync"] }
+# `time`: max-duration timer and the overlay's delayed hide.
+tokio = { workspace = true, features = ["rt", "sync", "time"] }
 async-trait.workspace = true
 tracing.workspace = true
 thiserror.workspace = true
@@ -54,10 +55,15 @@ vulkan = ["whisper-rs/vulkan"]
 tauri-plugin-global-shortcut = "=2.4.1"
 tauri-plugin-single-instance = "=2.5.5"
 
-# GetAsyncKeyState for the "modifiers still held" check. Same version tauri already pulls in
-# (no duplicate in Cargo.lock), and only the one feature that module needs.
+# GetAsyncKeyState for the "modifiers still held" check (insert.rs) and the overlay's
+# WS_EX_NOACTIVATE fallback (overlay.rs). Same version tauri already pulls in (no duplicate in
+# Cargo.lock; tauri's HWND is this crate's type), and only the features those modules need.
 [target.'cfg(windows)'.dependencies]
-windows = { version = "=0.62.2", features = ["Win32_UI_Input_KeyboardAndMouse"] }
+windows = { version = "=0.62.2", features = [
+  "Win32_Foundation",
+  "Win32_UI_Input_KeyboardAndMouse",
+  "Win32_UI_WindowsAndMessaging",
+] }
 
 [dev-dependencies]
 serde_json.workspace = true
