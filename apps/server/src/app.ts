@@ -12,6 +12,7 @@ import { HTTPException } from "hono/http-exception";
 import { bearerAuth } from "./auth";
 import type { ServerConfig } from "./config";
 import { rateLimit, rateLimitKey } from "./rateLimit";
+import { cleanupRoute } from "./routes/cleanup";
 import { healthRoute } from "./routes/health";
 import { transcribeRoute } from "./routes/transcribe";
 
@@ -60,6 +61,7 @@ export function createApp(deps: AppDeps): Hono {
 
   app.route(HEALTH_PATH, healthRoute(config));
   app.route("/api/transcribe", transcribeRoute({ config, fetch: deps.fetch }));
+  app.route("/api/cleanup", cleanupRoute({ config, fetch: deps.fetch }));
 
   app.notFound((c) => c.json({ error: "Not found" }, 404));
   // Never echo the error: it could quote an upstream body or a header.
