@@ -5,13 +5,17 @@
 //! `windows` crate, so `cargo test -p openwispr-core` runs on a bare Linux box.
 
 pub mod audio_dsp;
+pub mod dictionary;
 pub mod error;
 pub mod hotkey_machine;
+pub mod postprocess;
 pub mod traits;
 pub mod wav;
 
+pub use dictionary::{apply_replacements, vocabulary_prompt, Replacement, Replacer};
 pub use error::{AudioError, CleanupError, InsertError, ModelError, SettingsError, SttError};
 pub use hotkey_machine::{Action, HotkeyEvent, HotkeyMachine, Mode, Phase, MIN_HOLD_MS};
+pub use postprocess::{postprocess, PostProcessOptions};
 pub use traits::{
     AudioClip, Cleaner, CleanupContext, HistoryEntry, HistorySink, InsertOutcome, Inserter,
     Recorder, TranscribeOptions, Transcriber, SAMPLE_RATE,
