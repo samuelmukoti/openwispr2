@@ -13,6 +13,9 @@ import {
   type MicLevel,
   type SettingsSnapshot,
 } from "./api";
+import ApiKeyField from "./components/ApiKeyField";
+import DictionaryEditor from "./components/DictionaryEditor";
+import HistoryList from "./components/HistoryList";
 import HotkeyRecorder from "./components/HotkeyRecorder";
 import ModelList, { useModels, type ModelsState } from "./components/ModelList";
 
@@ -465,8 +468,34 @@ export default function App() {
     panel = <TranscriptionTab settings={settings} patch={patch} models={models} />;
   } else if (tab === "Cleanup") {
     panel = <CleanupTab settings={settings} patch={patch} onError={setError} />;
+  } else if (tab === "Dictionary") {
+    panel = (
+      <DictionaryEditor
+        dictionary={settings.dictionary}
+        onChange={(update) => patch((s) => ({ ...s, dictionary: update(s.dictionary) }))}
+      />
+    );
+  } else if (tab === "API Keys") {
+    panel = (
+      <>
+        <p className="hint">
+          Keys are stored in Windows Credential Manager and never shown again after you save them.
+        </p>
+        <ApiKeyField
+          provider="openai"
+          label="OpenAI"
+          description="Used for cloud transcription and OpenAI cleanup."
+        />
+        <ApiKeyField provider="anthropic" label="Anthropic" description="Used for Anthropic cleanup." />
+      </>
+    );
   } else {
-    panel = <p>This section isn't available yet.</p>;
+    panel = (
+      <HistoryList
+        enabled={settings.history.enabled}
+        onEnabledChange={(enabled) => patch((s) => ({ ...s, history: { ...s.history, enabled } }))}
+      />
+    );
   }
 
   return (

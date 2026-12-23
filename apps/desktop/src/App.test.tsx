@@ -180,6 +180,58 @@ describe("settings round-trip", () => {
   });
 });
 
+describe("Dictionary, API Keys and History tabs", () => {
+  it("saves vocabulary and replacement rules through update_settings", async () => {
+    const user = await renderApp();
+    await user.click(screen.getByRole("tab", { name: "Dictionary" }));
+
+    await user.type(screen.getByLabelText("New term"), " OpenWispr {Enter}");
+    await waitFor(() => expect(saved.dictionary.vocabulary).toEqual(["OpenWispr"]));
+    await user.type(screen.getByLabelText("New term"), "Tauri{Enter}");
+    await waitFor(() => expect(saved.dictionary.vocabulary).toEqual(["OpenWispr", "Tauri"]));
+    await user.type(screen.getByLabelText("New term"), "Tauri{Enter}");
+    expect(screen.getByRole("alert")).toHaveTextContent("already in the vocabulary");
+
+    await user.type(screen.getByLabelText("Replace"), "open whisper");
+    await user.type(screen.getByLabelText("with"), "OpenWisper");
+    await user.click(screen.getByRole("button", { name: "Add rule" }));
+    // Same phrase in another case: replaces the rule instead of adding one.
+    await user.type(screen.getByLabelText("Replace"), "Open Whisper");
+    await user.type(screen.getByLabelText("with"), "OpenWispr{Enter}");
+    await waitFor(() =>
+      expect(saved.dictionary.replacements).toEqual([{ from: "Open Whisper", to: "OpenWispr" }]),
+    );
+
+    await user.click(screen.getByRole("button", { name: "Remove OpenWispr" }));
+    await waitFor(() => expect(saved.dictionary.vocabulary).toEqual(["Tauri"]));
+    await user.click(screen.getByRole("button", { name: "Remove the rule for Open Whisper" }));
+    await waitFor(() => expect(saved.dictionary.replacements).toEqual([]));
+    expect(saved.activationMode).toBe("hold");
+  });
+
+  it("shows API key status for both providers", async () => {
+    handlers.has_api_key = ({ provider }) => provider === "anthropic";
+    const user = await renderApp();
+    await user.click(screen.getByRole("tab", { name: "API Keys" }));
+    await waitFor(() =>
+      expect(screen.getByRole("status", { name: "Anthropic key status" })).toHaveTextContent(
+        "Key set",
+      ),
+    );
+    expect(screen.getByRole("status", { name: "OpenAI key status" })).toHaveTextContent("Not set");
+  });
+
+  it("turns history off through update_settings", async () => {
+    handlers.get_history = () => [];
+    const user = await renderApp();
+    await user.click(screen.getByRole("tab", { name: "History" }));
+    expect(await screen.findByText("No dictations yet.")).toBeInTheDocument();
+    await user.click(screen.getByRole("checkbox", { name: /Save dictation history/ }));
+    await waitFor(() => expect(saved.history).toEqual({ enabled: false, maxEntries: 500 }));
+    expect(screen.getByRole("checkbox", { name: /Save dictation history/ })).not.toBeChecked();
+  });
+});
+
 describe("HotkeyRecorder", () => {
   it("suspends while capturing, saves with set_hotkey and resumes on cancel", async () => {
     const user = await renderApp();
