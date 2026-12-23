@@ -5,6 +5,7 @@
 //! `windows` crate, so `cargo test -p openwispr-core` runs on a bare Linux box.
 
 pub mod audio_dsp;
+pub mod cleanup_guard;
 pub mod dictionary;
 pub mod error;
 pub mod hotkey_machine;
