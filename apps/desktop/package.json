@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@openwispr/core-ts": "^0.0.0",
     "@tauri-apps/api": "2.13.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
