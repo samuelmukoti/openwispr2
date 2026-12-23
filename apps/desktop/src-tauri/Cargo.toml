@@ -1,0 +1,69 @@
+[package]
+name = "openwispr-desktop"
+description = "OpenWispr Windows desktop app (Tauri v2 shell and platform adapters)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+# create-tauri-app layout: the binary is a thin wrapper around the library.
+[lib]
+name = "openwispr_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+# Tauri versions verified against crates.io (max stable) on 2026-12-23 and pinned exactly.
+[build-dependencies]
+tauri-build = { version = "=2.8.1", features = [] }
+
+[dependencies]
+# `tray-icon` is required for tauri::tray::TrayIconBuilder.
+tauri = { version = "=2.13.1", features = ["tray-icon"] }
+tauri-plugin-clipboard-manager = "=2.5.0"
+openwispr-core = { path = "../../../crates/openwispr-core" }
+# `time`: max-duration timer and the overlay's delayed hide.
+tokio = { workspace = true, features = ["rt", "sync", "time"] }
+async-trait.workspace = true
+tracing.workspace = true
+thiserror.workspace = true
+# Command DTOs; reqwest client for model downloads and the provider clients.
+serde.workspace = true
+reqwest.workspace = true
+# Verified against crates.io (max stable) on 2026-12-23 and pinned exactly.
+# cpal 0.18: streams start with `StreamTrait::play()`, every fallible call returns one
+# `cpal::Error` (match on `kind()`), and device names come from `DeviceTrait::description()`.
+cpal = "=0.18.2"
+# whisper-rs 0.16 builds whisper.cpp from source (needs CMake and libclang). CPU only by
+# default; see the `vulkan` feature below. `tracing_backend` routes whisper.cpp/GGML logs
+# into `tracing` instead of stderr.
+whisper-rs = { version = "=0.16.0", features = ["tracing_backend"] }
+# Verified against crates.io (max stable) on 2026-12-23 and pinned exactly.
+# enigo 0.6: `Keyboard::key(Key, Direction)` / `text(&str)`. Blocked injection (UIPI) is
+# `InputError::Simulate`.
+enigo = "=0.6.1"
+# keyring 4 with DEFAULT features: the `v1` feature registers the native store (Windows
+# Credential Manager). Without it, `Entry::new` fails with `NoDefaultStore`.
+keyring = "=4.2.0"
+
+[features]
+default = []
+# Opt-in GPU build: `cargo build -p openwispr-desktop --features vulkan` (needs the Vulkan
+# SDK at build time). With it, WhisperContextParameters::default() enables the GPU.
+vulkan = ["whisper-rs/vulkan"]
+
+[target.'cfg(any(windows, target_os = "macos", target_os = "linux"))'.dependencies]
+tauri-plugin-global-shortcut = "=2.4.1"
+tauri-plugin-single-instance = "=2.5.5"
+
+# GetAsyncKeyState for the "modifiers still held" check (insert.rs) and the overlay's
+# WS_EX_NOACTIVATE fallback (overlay.rs). Same version tauri already pulls in (no duplicate in
+# Cargo.lock; tauri's HWND is this crate's type), and only the features those modules need.
+[target.'cfg(windows)'.dependencies]
+windows = { version = "=0.62.2", features = [
+  "Win32_Foundation",
+  "Win32_UI_Input_KeyboardAndMouse",
+  "Win32_UI_WindowsAndMessaging",
+] }
+
+[dev-dependencies]
+serde_json.workspace = true

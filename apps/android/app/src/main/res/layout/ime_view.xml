@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DictationImeService input view: status line, big mic, then a key row. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:background="@color/ime_background"
+  android:orientation="vertical"
+  android:paddingLeft="8dp"
+  android:paddingTop="8dp"
+  android:paddingRight="8dp"
+  android:paddingBottom="8dp">
+
+  <TextView
+    android:id="@+id/status"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:accessibilityLiveRegion="polite"
+    android:gravity="center"
+    android:maxLines="2"
+    android:minLines="2"
+    android:text="@string/status_idle"
+    android:textColor="@color/ime_text_secondary"
+    android:textSize="14sp" />
+
+  <FrameLayout
+    android:layout_width="match_parent"
+    android:layout_height="128dp">
+
+    <ImageButton
+      android:id="@+id/mic"
+      android:layout_width="104dp"
+      android:layout_height="104dp"
+      android:layout_gravity="center"
+      android:background="@drawable/mic_background"
+      android:contentDescription="@string/mic_start"
+      android:padding="28dp"
+      android:scaleType="fitCenter"
+      android:src="@drawable/ic_mic" />
+
+    <Button
+      android:id="@+id/grant_mic"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_gravity="center"
+      android:background="@drawable/key_background"
+      android:minHeight="48dp"
+      android:paddingLeft="24dp"
+      android:paddingRight="24dp"
+      android:text="@string/grant_mic"
+      android:textAllCaps="false"
+      android:textColor="@color/ime_text"
+      android:visibility="gone" />
+  </FrameLayout>
+
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="52dp"
+    android:layout_marginTop="8dp"
+    android:orientation="horizontal">
+
+    <ImageButton
+      android:id="@+id/key_switch"
+      android:layout_width="0dp"
+      android:layout_height="match_parent"
+      android:layout_marginEnd="6dp"
+      android:layout_weight="1"
+      android:background="@drawable/key_background"
+      android:contentDescription="@string/key_switch"
+      android:src="@drawable/ic_keyboard" />
+
+    <Button
+      android:id="@+id/key_space"
+      android:layout_width="0dp"
+      android:layout_height="match_parent"
+      android:layout_marginEnd="6dp"
+      android:layout_weight="3"
+      android:background="@drawable/key_background"
+      android:contentDescription="@string/key_space_description"
+      android:text="@string/key_space"
+      android:textAllCaps="false"
+      android:textColor="@color/ime_text_secondary"
+      android:textSize="14sp" />
+
+    <ImageButton
+      android:id="@+id/key_backspace"
+      android:layout_width="0dp"
+      android:layout_height="match_parent"
+      android:layout_marginEnd="6dp"
+      android:layout_weight="1"
+      android:background="@drawable/key_background"
+      android:contentDescription="@string/key_backspace"
+      android:src="@drawable/ic_backspace" />
+
+    <ImageButton
+      android:id="@+id/key_enter"
+      android:layout_width="0dp"
+      android:layout_height="match_parent"
+      android:layout_weight="1"
+      android:background="@drawable/key_background"
+      android:contentDescription="@string/key_enter"
+      android:src="@drawable/ic_enter" />
+  </LinearLayout>
+
+</LinearLayout>

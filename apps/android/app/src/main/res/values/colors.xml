@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Input view palette (dark, readable over any app). -->
+  <color name="ime_background">#FF1F2125</color>
+  <color name="ime_key">#FF3A3D43</color>
+  <color name="ime_key_pressed">#FF52565E</color>
+  <color name="ime_text">#FFF1F3F4</color>
+  <color name="ime_text_secondary">#FFB8BCC2</color>
+  <color name="ime_mic">#FF3D7BF7</color>
+  <color name="ime_mic_pressed">#FF2E63CC</color>
+  <color name="ime_mic_recording">#FFE5484D</color>
+  <color name="ime_mic_disabled">#FF4A4D53</color>
+</resources>

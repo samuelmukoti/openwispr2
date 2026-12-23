@@ -1,0 +1,173 @@
+# OpenWispr CI. One job per toolchain:
+#   rust-core        platform-independent Rust core (fmt, clippy, tests)
+#   ts               npm workspaces (shared-data drift check, typecheck, unit tests)
+#   web-e2e          Playwright browser tests for apps/web (API mocked, no server)
+#   desktop-windows  Tauri desktop app: tests + NSIS installer
+#   android          Gradle build: :core JVM tests, :app unit tests, debug APK
+#
+# The Rust toolchain version comes from rust-toolchain.toml.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust-core:
+    name: Rust core
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust toolchain (rust-toolchain.toml)
+        run: rustup toolchain install
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: rustfmt
+        run: cargo fmt --all -- --check
+
+      - name: clippy
+        run: cargo clippy -p openwispr-core --all-targets -- -D warnings
+
+      - name: Tests
+        run: cargo test -p openwispr-core
+
+  ts:
+    name: TypeScript
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Generated shared data is up to date
+        run: node scripts/sync-shared.mjs --check
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+  web-e2e:
+    name: Web E2E (Playwright)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install Chromium
+        run: npm exec -w @openwispr/web -- playwright install --with-deps chromium
+
+      - name: Playwright tests
+        run: npm exec -w @openwispr/web -- playwright test
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            apps/web/playwright-report/
+            apps/web/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  desktop-windows:
+    name: Desktop (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Rust toolchain (rust-toolchain.toml)
+        run: rustup toolchain install
+
+      # whisper-rs-sys runs bindgen, which needs libclang.
+      - name: Install LLVM
+        uses: KyleMayes/install-llvm-action@v2
+        with:
+          version: "21.1"
+          directory: ${{ runner.temp }}/llvm
+
+      - name: Point bindgen at libclang
+        shell: pwsh
+        run: Add-Content -Path $env:GITHUB_ENV -Value "LIBCLANG_PATH=$env:LLVM_PATH\bin"
+
+      - uses: Swatinem/rust-cache@v2
+
+      - run: npm ci
+
+      # Must run before any cargo command: tauri::generate_context! embeds
+      # frontendDist (apps/desktop/dist) at compile time.
+      - name: Build desktop frontend
+        run: npm run build -w @openwispr/desktop
+
+      - name: Desktop tests
+        run: cargo test -p openwispr-desktop
+
+      - name: Build NSIS installer
+        run: npm run tauri -w @openwispr/desktop -- build
+
+      - name: Upload NSIS installer
+        uses: actions/upload-artifact@v7
+        with:
+          name: openwispr-windows-nsis
+          path: target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/android
+    steps:
+      # :whisper builds third_party/whisper.cpp through the NDK.
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      # Versions match apps/android/gradle/libs.versions.toml (android-compileSdk, ndk, cmake).
+      - name: Set up Android SDK and NDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools platforms;android-36 ndk;29.0.14206865 cmake;3.22.1"
+
+      - name: Gradle build and tests
+        run: ./gradlew --no-daemon :core:test :app:testDebugUnitTest :app:assembleDebug
