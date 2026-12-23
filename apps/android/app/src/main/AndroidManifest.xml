@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+  <!-- Dictation capture (AudioRecord, VOICE_RECOGNITION). -->
+  <uses-permission android:name="android.permission.RECORD_AUDIO" />
+  <!-- Cloud STT / LLM cleanup and model downloads. -->
+  <uses-permission android:name="android.permission.INTERNET" />
+
+  <!-- The IME service and launcher Activity are added in later subtasks (8-3, 8-6). -->
+  <application
+    android:allowBackup="false"
+    android:label="OpenWispr"
+    android:supportsRtl="true" />
+
+</manifest>

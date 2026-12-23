@@ -1,7 +1,13 @@
 # Compatibility (checked 2026-12): Kotlin 2.4.21 is tested with Gradle 7.6.3–9.7.0
 # and AGP 8.5.2–9.3.1. AGP 9.3 needs Gradle >= 9.5.0. The wrapper pins Gradle 9.7.0.
+#
+# Only the android-36 platform is installed, so every Android dependency must
+# allow compileSdk 36 (AAR metadata minCompileSdk, checked 2026-12). These need
+# 37 and are held back: okhttp(-android) >= 5.5.0, Compose >= 1.12.0
+# (BOM >= 2026.08.00), androidx.core >= 1.19.0.
 [versions]
 android-compileSdk = "36"
+android-targetSdk = "36"
 android-minSdk = "26"
 # The NDK and CMake installed under $ANDROID_HOME (ndk/, cmake/).
 ndk = "29.0.14206865"
@@ -10,11 +16,11 @@ agp = "9.3.1"
 kotlin = "2.4.21"
 coroutines = "1.11.0"
 kotlinx-serialization = "1.13.0"
-okhttp = "5.5.1"
+okhttp = "5.4.0"
 junit = "6.1.3"
-compose-bom = "2026.12.00"
+compose-bom = "2026.06.01"
 activity-compose = "1.13.1"
-core-ktx = "1.20.0"
+core-ktx = "1.18.0"
 datastore = "1.3.0"
 
 [libraries]
