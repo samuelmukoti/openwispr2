@@ -2,6 +2,10 @@
 
 /// cpal microphone capture (`Recorder`).
 pub mod audio;
+/// Clipboard and enigo keyboard adapters for `PasteInserter`.
+pub mod insert;
+/// API keys in the OS credential store (keyring).
+pub mod secrets;
 /// whisper-rs local transcription (`Transcriber`).
 pub mod stt_local;
 

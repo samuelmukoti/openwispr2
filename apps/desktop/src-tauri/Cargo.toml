@@ -24,6 +24,7 @@ openwispr-core = { path = "../../../crates/openwispr-core" }
 tokio = { workspace = true, features = ["rt", "sync"] }
 async-trait.workspace = true
 tracing.workspace = true
+thiserror.workspace = true
 # Verified against crates.io (max stable) on 2026-12-23 and pinned exactly.
 # cpal 0.18: streams start with `StreamTrait::play()`, every fallible call returns one
 # `cpal::Error` (match on `kind()`), and device names come from `DeviceTrait::description()`.
@@ -32,6 +33,13 @@ cpal = "=0.18.2"
 # default; see the `vulkan` feature below. `tracing_backend` routes whisper.cpp/GGML logs
 # into `tracing` instead of stderr.
 whisper-rs = { version = "=0.16.0", features = ["tracing_backend"] }
+# Verified against crates.io (max stable) on 2026-12-23 and pinned exactly.
+# enigo 0.6: `Keyboard::key(Key, Direction)` / `text(&str)`. Blocked injection (UIPI) is
+# `InputError::Simulate`.
+enigo = "=0.6.1"
+# keyring 4 with DEFAULT features: the `v1` feature registers the native store (Windows
+# Credential Manager). Without it, `Entry::new` fails with `NoDefaultStore`.
+keyring = "=4.2.0"
 
 [features]
 default = []
@@ -42,3 +50,8 @@ vulkan = ["whisper-rs/vulkan"]
 [target.'cfg(any(windows, target_os = "macos", target_os = "linux"))'.dependencies]
 tauri-plugin-global-shortcut = "=2.4.1"
 tauri-plugin-single-instance = "=2.5.5"
+
+# GetAsyncKeyState for the "modifiers still held" check. Same version tauri already pulls in
+# (no duplicate in Cargo.lock), and only the one feature that module needs.
+[target.'cfg(windows)'.dependencies]
+windows = { version = "=0.62.2", features = ["Win32_UI_Input_KeyboardAndMouse"] }
