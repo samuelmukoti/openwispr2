@@ -1,6 +1,5 @@
 [workspace]
-# apps/desktop/src-tauri is added in subtask 5-1.
-members = ["crates/openwispr-core"]
+members = ["crates/openwispr-core", "apps/desktop/src-tauri"]
 resolver = "2"
 
 [workspace.package]
