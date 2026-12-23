@@ -25,6 +25,9 @@ tokio = { workspace = true, features = ["rt", "sync"] }
 async-trait.workspace = true
 tracing.workspace = true
 thiserror.workspace = true
+# Command DTOs; reqwest client for model downloads and the provider clients.
+serde.workspace = true
+reqwest.workspace = true
 # Verified against crates.io (max stable) on 2026-12-23 and pinned exactly.
 # cpal 0.18: streams start with `StreamTrait::play()`, every fallible call returns one
 # `cpal::Error` (match on `kind()`), and device names come from `DeviceTrait::description()`.
@@ -55,3 +58,6 @@ tauri-plugin-single-instance = "=2.5.5"
 # (no duplicate in Cargo.lock), and only the one feature that module needs.
 [target.'cfg(windows)'.dependencies]
 windows = { version = "=0.62.2", features = ["Win32_UI_Input_KeyboardAndMouse"] }
+
+[dev-dependencies]
+serde_json.workspace = true
