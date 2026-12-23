@@ -1,0 +1,24 @@
+{
+  "name": "openwispr",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "apps/desktop",
+    "apps/web",
+    "apps/server",
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test:rust": "cargo test -p openwispr-core",
+    "gradle": "cd apps/android && ANDROID_HOME=${ANDROID_HOME:-/opt/android-sdk} ./gradlew --no-daemon",
+    "gradle:wrapper": "cd apps/android && ${GRADLE_HOME:-/opt/gradle}/bin/gradle wrapper"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2"
+  }
+}

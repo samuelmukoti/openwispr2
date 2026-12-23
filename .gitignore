@@ -3,3 +3,31 @@
 .env
 .env.*
 !.env.example
+
+# Rust
+target/
+
+# Node / TypeScript
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Tauri generated files
+apps/desktop/src-tauri/gen/
+
+# Android / Gradle
+apps/android/.gradle/
+apps/android/.kotlin/
+apps/android/**/build/
+apps/android/**/.cxx/
+apps/android/local.properties
+
+# Whisper GGML models
+*.bin
+
+# Playwright
+playwright-report/
+test-results/
+
+# DevStation data directory
+.devstation/
