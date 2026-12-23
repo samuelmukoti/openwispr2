@@ -21,6 +21,23 @@ tauri-build = { version = "=2.8.1", features = [] }
 tauri = { version = "=2.13.1", features = ["tray-icon"] }
 tauri-plugin-clipboard-manager = "=2.5.0"
 openwispr-core = { path = "../../../crates/openwispr-core" }
+tokio = { workspace = true, features = ["rt", "sync"] }
+async-trait.workspace = true
+tracing.workspace = true
+# Verified against crates.io (max stable) on 2026-12-23 and pinned exactly.
+# cpal 0.18: streams start with `StreamTrait::play()`, every fallible call returns one
+# `cpal::Error` (match on `kind()`), and device names come from `DeviceTrait::description()`.
+cpal = "=0.18.2"
+# whisper-rs 0.16 builds whisper.cpp from source (needs CMake and libclang). CPU only by
+# default; see the `vulkan` feature below. `tracing_backend` routes whisper.cpp/GGML logs
+# into `tracing` instead of stderr.
+whisper-rs = { version = "=0.16.0", features = ["tracing_backend"] }
+
+[features]
+default = []
+# Opt-in GPU build: `cargo build -p openwispr-desktop --features vulkan` (needs the Vulkan
+# SDK at build time). With it, WhisperContextParameters::default() enables the GPU.
+vulkan = ["whisper-rs/vulkan"]
 
 [target.'cfg(any(windows, target_os = "macos", target_os = "linux"))'.dependencies]
 tauri-plugin-global-shortcut = "=2.4.1"

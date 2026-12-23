@@ -131,13 +131,16 @@ pub enum InsertError {
 /// Microphone capture and audio conditioning failures.
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
 pub enum AudioError {
-    #[error("No microphone was found. Connect one and try again.")]
+    /// Also reported when Windows hides the microphones because access is off.
+    #[error("No microphone was found. Connect one, and check that microphone access is allowed in Settings → Privacy & security → Microphone (ms-settings:privacy-microphone).")]
     NoDevice,
     #[error("The selected microphone \"{0}\" isn't available.")]
     DeviceNotFound(String),
     #[error("Microphone access is blocked. Allow it in Settings → Privacy & security → Microphone (ms-settings:privacy-microphone).")]
     PermissionDenied,
-    #[error("The microphone is in use by another app or returned no audio.")]
+    /// Also reported for an all-zero buffer, which is what Windows delivers
+    /// when microphone access is off.
+    #[error("The microphone is in use by another app or returned no audio. Check that microphone access is allowed in Settings → Privacy & security → Microphone (ms-settings:privacy-microphone).")]
     DeviceBusy,
     #[error("The microphone was disconnected during recording.")]
     Disconnected,
@@ -236,6 +239,20 @@ mod tests {
         };
         assert!(checksum.to_string().contains("base.en"));
         assert!(!checksum.to_string().contains("aa"));
+    }
+
+    #[test]
+    fn microphone_access_errors_link_privacy_settings() {
+        for err in [
+            AudioError::NoDevice,
+            AudioError::DeviceBusy,
+            AudioError::PermissionDenied,
+        ] {
+            assert!(
+                err.to_string().contains("ms-settings:privacy-microphone"),
+                "{err}"
+            );
+        }
     }
 
     #[test]
