@@ -16,5 +16,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "openwispr-android"
 
-// :whisper and :app are added once their project directories exist (phase 8).
+// :app is added once its project directory exists (phase 8).
 include(":core")
+include(":whisper")

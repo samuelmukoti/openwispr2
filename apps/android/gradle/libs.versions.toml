@@ -1,6 +1,11 @@
 # Compatibility (checked 2026-12): Kotlin 2.4.21 is tested with Gradle 7.6.3–9.7.0
 # and AGP 8.5.2–9.3.1. AGP 9.3 needs Gradle >= 9.5.0. The wrapper pins Gradle 9.7.0.
 [versions]
+android-compileSdk = "36"
+android-minSdk = "26"
+# The NDK and CMake installed under $ANDROID_HOME (ndk/, cmake/).
+ndk = "29.0.14206865"
+cmake = "3.22.1"
 agp = "9.3.1"
 kotlin = "2.4.21"
 coroutines = "1.11.0"
