@@ -10,6 +10,10 @@
 //   never continues behind a hidden keyboard.
 // - The whisper model is loaded lazily on the first show and released in
 //   onDestroy.
+// - Data: settings from SettingsRepository (DataStore), API keys from
+//   SecretStore (Keystore) read per dictation, the local model at
+//   ModelManager's path (filesDir/models/<manifest file>), and finished
+//   dictations appended to HistoryStore (filesDir/history.jsonl).
 //
 // Threading: every framework callback, and the controller, run on the main thread.
 //
@@ -44,11 +48,21 @@ import android.widget.Toast
 import dev.openwispr.R
 import dev.openwispr.audio.AudioRecorder
 import dev.openwispr.core.AudioClip
+import dev.openwispr.core.CleanupException
+import dev.openwispr.core.NoticeKind
 import dev.openwispr.core.Pipeline
+import dev.openwispr.core.PipelineEvent
+import dev.openwispr.core.PipelineResult
+import dev.openwispr.core.ProviderFactory
 import dev.openwispr.core.Settings
 import dev.openwispr.core.SttEngine
+import dev.openwispr.core.SttException
 import dev.openwispr.core.TranscribeOptions
 import dev.openwispr.core.Transcriber
+import dev.openwispr.data.HistoryStore
+import dev.openwispr.data.ModelManager
+import dev.openwispr.data.SecretStore
+import dev.openwispr.data.SettingsRepository
 import dev.openwispr.whisper.WhisperContext
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
@@ -61,6 +75,8 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
 
 private const val TAG = "DictationIme"
 
@@ -74,11 +90,12 @@ class DictationImeService : InputMethodService() {
   private lateinit var recorder: AudioRecorder
   private lateinit var localModel: LocalModel
   private lateinit var controller: ImeController
+  private lateinit var settingsRepository: SettingsRepository
+  private lateinit var secrets: SecretStore
+  private lateinit var models: ModelManager
 
-  /** Built on first use. The cloud engine and fallback are wired with the API keys in 8-5. */
-  private val pipeline: Pipeline by lazy {
-    Pipeline(transcriber = localModel, onEvent = { controller.onPipelineEvent(it) })
-  }
+  /** Shared by the cloud STT and LLM cleanup clients. */
+  private val httpClient: OkHttpClient by lazy { OkHttpClient() }
 
   private var views: Views? = null
   private val micGranted = MutableStateFlow(false)
@@ -91,15 +108,17 @@ class DictationImeService : InputMethodService() {
 
   override fun onCreate() {
     super.onCreate()
+    settingsRepository = SettingsRepository.get(this)
+    secrets = SecretStore(this)
+    models = ModelManager(File(filesDir, MODELS_DIR), httpClient)
     recorder = AudioRecorder(this, maxDurationSeconds = { settings().maxRecordingSeconds })
-    localModel = LocalModel(modelScope) { modelFile(settings()) }
+    localModel = LocalModel(modelScope) { models.fileFor(settings().stt.localModel) }
     controller = ImeController(
       recorder = recorder,
-      pipeline = { clip, s -> pipeline.process(clip, s) },
+      pipeline = { clip, s -> process(clip, s) },
       clipboard = { text -> copyToClipboard(text) },
       toaster = { message -> Toast.makeText(this, message, Toast.LENGTH_SHORT).show() },
-      // HistoryStore is wired in 8-5.
-      history = { },
+      history = HistoryStore(File(filesDir, HistoryStore.FILE_NAME), settings = { settings().history }),
       settings = ::settings,
       scope = scope,
     )
@@ -378,12 +397,45 @@ class DictationImeService : InputMethodService() {
   private fun hasMicPermission(): Boolean =
     checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
-  /** SettingsRepository replaces the defaults in 8-5. */
-  private fun settings(): Settings = DEFAULT_SETTINGS
+  /** The stored settings (the defaults until DataStore has loaded, which is near-instant). */
+  private fun settings(): Settings = settingsRepository.current
 
-  /** ModelManager's location (8-5): filesDir/models/<manifest file>, i.e. `ggml-<id>.bin`. */
-  private fun modelFile(settings: Settings): File =
-    File(File(filesDir, MODELS_DIR), "ggml-${settings.stt.localModel}.bin")
+  /**
+   * Runs one dictation through a [Pipeline] built for [settings], with the API
+   * keys read from the Keystore now, so changed settings and keys apply to the
+   * next dictation.
+   *
+   * - Cloud engine without an OpenAI key: fails with the "add a key" message.
+   * - Cloud engine: the local model is the fallback when it is installed.
+   * - LLM cleanup without the provider's key: the rules text, plus a notice.
+   */
+  private suspend fun process(clip: AudioClip, settings: Settings): PipelineResult {
+    val keys = withContext(Dispatchers.IO) { secrets.apiKeys() }
+    val factory = ProviderFactory(httpClient, keys)
+    val onEvent: (PipelineEvent) -> Unit = { controller.onPipelineEvent(it) }
+
+    val cloud = try {
+      factory.transcriber(settings)
+    } catch (e: SttException) {
+      Log.w(TAG, "cloud transcription unavailable (${e.javaClass.simpleName})")
+      onEvent(PipelineEvent.Failed(e.message.orEmpty()))
+      return PipelineResult.Failed(e)
+    }
+    val cleaner = try {
+      factory.cleaner(settings)
+    } catch (e: CleanupException) {
+      Log.w(TAG, "llm cleanup unavailable (${e.javaClass.simpleName}); using the rules text")
+      onEvent(PipelineEvent.Notice(NoticeKind.CLEANUP_FALLBACK, e.message.orEmpty()))
+      null
+    }
+    val fallback = localModel.takeIf { cloud != null && models.isInstalled(settings.stt.localModel) }
+    return Pipeline(
+      transcriber = cloud ?: localModel,
+      localFallback = fallback,
+      cleaner = cleaner,
+      onEvent = onEvent,
+    ).process(clip, settings)
+  }
 
   /** Starts loading the local model the first time the keyboard is shown. */
   private fun preloadModelOnce() {
@@ -404,8 +456,6 @@ class DictationImeService : InputMethodService() {
     private const val NO_FIELD = 0
     private const val KEY_REPEAT_DELAY_MS = 400L
     private const val KEY_REPEAT_INTERVAL_MS = 50L
-
-    private val DEFAULT_SETTINGS = Settings().validate()
 
     private fun EditorInfo.snapshot(): EditorSnapshot = EditorSnapshot(inputType, imeOptions)
   }

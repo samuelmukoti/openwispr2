@@ -43,6 +43,11 @@ dependencies {
   implementation(project(":core"))
   implementation(project(":whisper"))
   implementation(libs.kotlinx.coroutines.android)
+  // History lines and the model manifest (JsonObject only; no serialization plugin).
+  implementation(libs.kotlinx.serialization.json)
+  // Model downloads and the :core cloud clients.
+  implementation(libs.okhttp)
+  implementation(libs.androidx.datastore.preferences)
 
   implementation(platform(libs.androidx.compose.bom))
   implementation(libs.androidx.compose.ui)
@@ -55,4 +60,5 @@ dependencies {
   testImplementation(libs.junit.jupiter)
   testRuntimeOnly(libs.junit.platform.launcher)
   testImplementation(libs.kotlinx.coroutines.test)
+  testImplementation(libs.okhttp.mockwebserver)
 }
