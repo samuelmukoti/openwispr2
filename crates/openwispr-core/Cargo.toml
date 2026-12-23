@@ -7,7 +7,7 @@ license.workspace = true
 rust-version.workspace = true
 
 [dependencies]
-tokio = { workspace = true, features = ["rt", "time", "sync", "macros"] }
+tokio = { workspace = true, features = ["rt", "time", "sync", "macros", "fs", "io-util"] }
 async-trait.workspace = true
 serde.workspace = true
 serde_json.workspace = true
@@ -20,7 +20,7 @@ tracing.workspace = true
 futures-util.workspace = true
 
 [dev-dependencies]
-tokio = { workspace = true, features = ["rt", "time", "sync", "macros", "rt-multi-thread", "test-util"] }
+tokio = { workspace = true, features = ["rt", "time", "sync", "macros", "fs", "io-util", "rt-multi-thread", "test-util"] }
 wiremock.workspace = true
 tempfile.workspace = true
 tracing-subscriber.workspace = true

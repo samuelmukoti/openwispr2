@@ -11,6 +11,7 @@ pub mod error;
 pub mod history;
 pub mod hotkey_machine;
 pub mod insert;
+pub mod models;
 pub mod postprocess;
 pub mod settings;
 pub mod traits;
@@ -24,6 +25,7 @@ pub use insert::{
     ClipboardImage, ClipboardPort, InsertionMethod, InsertionOptions, KeyboardPort, PasteInserter,
     Sleeper, ThreadSleeper,
 };
+pub use models::{Manifest, ModelInfo, Platform};
 pub use postprocess::{postprocess, PostProcessOptions};
 pub use settings::{
     CleanupMode, CleanupProvider, CleanupSettings, DictionarySettings, HistorySettings,
