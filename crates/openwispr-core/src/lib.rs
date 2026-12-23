@@ -12,6 +12,7 @@ pub mod history;
 pub mod hotkey_machine;
 pub mod insert;
 pub mod models;
+pub mod pipeline;
 pub mod postprocess;
 pub mod providers;
 pub mod settings;
@@ -27,6 +28,10 @@ pub use insert::{
     Sleeper, ThreadSleeper,
 };
 pub use models::{Manifest, ModelInfo, Platform};
+pub use pipeline::{
+    EventHandler, Failure, FailureKind, Notice, NoticeKind, Pipeline, PipelineError, PipelineEvent,
+    ProcessOutcome,
+};
 pub use postprocess::{postprocess, PostProcessOptions};
 pub use providers::{
     AnthropicCleaner, ApiKeys, ClientConfig, Endpoints, OpenAiCleaner, OpenAiTranscriber,
