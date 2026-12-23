@@ -8,8 +8,9 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     // apps/server listens on 8787 by default. Keeping the API same-origin avoids CORS in dev.
+    // OPENWISPR_API_TARGET points the proxy elsewhere when the server runs on another port.
     proxy: {
-      "/api": "http://localhost:8787",
+      "/api": process.env.OPENWISPR_API_TARGET || "http://localhost:8787",
     },
   },
   test: {

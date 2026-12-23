@@ -59,6 +59,8 @@ CI (`.github/workflows/ci.yml`) runs the same commands in the jobs rust-core, ts
 - Playwright: `PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/ms-playwright` (the default `/ms-playwright` is root-owned and
   holds older Chromium builds). Install once with `npm exec -w @openwispr/web -- playwright install chromium`.
 - The container exports `PORT=4477`, and `--env-file` doesn't override it: pass `PORT=8787` explicitly for the server.
+  The platform's own workspace app can already own 8787 here; then run the server on 8788 and start the web dev server
+  with `OPENWISPR_API_TARGET=http://localhost:8788` (the spec dir's `init.sh` does this automatically).
 - The desktop crate can't link here (no GTK/WebKit), but it type-checks: put a stub `pkg-config` that exits 0 (and
   prints `99.0` for `--modversion`) first on `PATH`, set `WHISPER_DONT_GENERATE_BINDINGS=1 DOCS_RS=1`, then run
   `cargo clippy -p openwispr-desktop --all-targets -- -D warnings`. Running its tests needs Windows CI.

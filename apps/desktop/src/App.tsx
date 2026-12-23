@@ -393,11 +393,20 @@ function CleanupTab({
 // App
 // ---------------------------------------------------------------------------
 
-export default function App() {
+/** Shown instead of a raw IPC error when the page is opened in a plain browser (the Vite dev server). */
+export const NOT_IN_TAURI =
+  "Not running in Tauri: settings can't be loaded here. Start the app with: npm run tauri -w @openwispr/desktop -- dev";
+
+export interface AppProps {
+  /** `false` when there is no Tauri IPC bridge; the app then skips every command. */
+  inTauri?: boolean;
+}
+
+export default function App({ inTauri = true }: AppProps) {
   const [tab, setTab] = useState<Tab>("General");
   const [settings, setSettings] = useState<Settings | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(inTauri ? null : NOT_IN_TAURI);
   const latest = useRef<Settings | null>(null);
   const saveSeq = useRef(0);
   const models = useModels();
@@ -409,6 +418,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (!inTauri) return;
     let active = true;
     let unlisten: (() => void) | undefined;
     getSettings()
@@ -427,7 +437,7 @@ export default function App() {
       active = false;
       unlisten?.();
     };
-  }, [apply]);
+  }, [apply, inTauri]);
 
   const save = async (next: Settings) => {
     const seq = ++saveSeq.current;

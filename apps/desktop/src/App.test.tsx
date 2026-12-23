@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import type { Settings } from "@openwispr/core-ts";
-import App from "./App";
+import App, { NOT_IN_TAURI } from "./App";
 import type { ModelDto, ModelProgress, SettingsSnapshot } from "./api";
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
@@ -107,6 +107,23 @@ async function renderApp() {
   await screen.findByLabelText("Hotkey");
   return user;
 }
+
+describe("outside Tauri", () => {
+  it("shows a notice and every tab without calling the settings commands", async () => {
+    const user = userEvent.setup();
+    render(<App inTauri={false} />);
+
+    expect(screen.getByRole("alert")).toHaveTextContent(NOT_IN_TAURI);
+    const tabs = screen.getAllByRole("tab").map((tab) => tab.textContent);
+    expect(tabs).toEqual(["General", "Transcription", "Cleanup", "Dictionary", "API Keys", "History"]);
+    await user.click(screen.getByRole("tab", { name: "History" }));
+    expect(screen.getByRole("tab", { name: "History" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.queryByText("Loading settings…")).toBeNull();
+
+    expect(calls("get_settings")).toEqual([]);
+    expect(listeners.has("settings://changed")).toBe(false);
+  });
+});
 
 describe("settings round-trip", () => {
   it("loads the settings and saves each change through update_settings", async () => {
