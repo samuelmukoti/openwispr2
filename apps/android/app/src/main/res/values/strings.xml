@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">OpenWispr</string>
+
+  <!-- IME (res/xml/method.xml, the manifest service). -->
+  <string name="ime_name">OpenWispr dictation</string>
+  <string name="subtype_en_us">English (US)</string>
+
+  <!-- Input view status line. -->
+  <string name="status_idle">Tap or hold the mic to dictate</string>
+  <string name="status_recording_hold">Listening… release to stop</string>
+  <string name="status_recording_hands_free">Listening… tap to stop</string>
+  <string name="status_transcribing">Transcribing…</string>
+  <string name="status_mic_permission">OpenWispr needs microphone access to dictate.</string>
+
+  <!-- Input view buttons. -->
+  <string name="grant_mic">Grant microphone</string>
+  <string name="mic_start">Start dictation</string>
+  <string name="mic_stop">Stop dictation</string>
+  <string name="key_switch">Switch keyboard</string>
+  <string name="key_space">space</string>
+  <string name="key_space_description">Space</string>
+  <string name="key_backspace">Delete</string>
+  <string name="key_enter">Enter</string>
+
+  <!-- Clipboard fallback and errors. -->
+  <string name="clip_label">Dictation</string>
+  <string name="open_app_failed">Couldn\'t open OpenWispr. Open it from the app list to allow the microphone.</string>
+</resources>
