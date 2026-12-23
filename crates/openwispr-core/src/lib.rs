@@ -13,6 +13,7 @@ pub mod hotkey_machine;
 pub mod insert;
 pub mod models;
 pub mod postprocess;
+pub mod providers;
 pub mod settings;
 pub mod traits;
 pub mod wav;
@@ -27,6 +28,10 @@ pub use insert::{
 };
 pub use models::{Manifest, ModelInfo, Platform};
 pub use postprocess::{postprocess, PostProcessOptions};
+pub use providers::{
+    AnthropicCleaner, ApiKeys, ClientConfig, Endpoints, OpenAiCleaner, OpenAiTranscriber,
+    ProviderFactory, DEFAULT_ANTHROPIC_VERSION,
+};
 pub use settings::{
     CleanupMode, CleanupProvider, CleanupSettings, DictionarySettings, HistorySettings,
     LoadWarning, LoadedSettings, Settings, SttEngine, SttSettings,
